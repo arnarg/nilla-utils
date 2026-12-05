@@ -12,6 +12,14 @@ let
   ];
 
   isEvalFlake = pin: builtins.isAttrs pin && (pin._type or null) == "flake";
+
+  # Evaluated flake pins (e.g. from tack) are loaded raw, except nixpkgs
+  # which should go through nilla's nixpkgs loader to get per-system sets.
+  isNixpkgs =
+    pin:
+    builtins.pathExists "${pin}/pkgs"
+    && builtins.pathExists "${pin}/lib"
+    && builtins.pathExists "${pin}/.version";
 in
 {
   options.generators.inputs = {
@@ -27,7 +35,7 @@ in
       builtins.mapAttrs
         (
           n: pin:
-          if isEvalFlake pin then
+          if isEvalFlake pin && !(isNixpkgs pin) then
             {
               src = pin;
               loader = "raw";
