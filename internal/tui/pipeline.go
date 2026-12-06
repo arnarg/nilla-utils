@@ -37,6 +37,10 @@ const (
 	BuildProgress ReporterKind = iota
 	// CopyProgress shows path transfers, like nix copy.
 	CopyProgress
+	// ActiveCopyProgress shows only the path transfers in progress, without
+	// the totals, for copies that nix reports no totals for, like
+	// nix copy --derivation.
+	ActiveCopyProgress
 )
 
 type PipelineOptions struct {
@@ -194,9 +198,10 @@ func (r *pipelineReporter) Run(ctx context.Context, decoder *nix.ProgressDecoder
 
 	var m stageModel
 	switch r.kind {
-	case CopyProgress:
+	case CopyProgress, ActiveCopyProgress:
 		cm := newCopyModel(maxLines, verbose, "")
 		cm.embedded = true
+		cm.activeOnly = r.kind == ActiveCopyProgress
 		m = cm
 	default:
 		bm := newBuildModel(maxLines, verbose, "")

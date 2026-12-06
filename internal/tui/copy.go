@@ -47,6 +47,10 @@ type copyModel struct {
 
 	copies    copies
 	transfers map[int64]int64
+
+	// activeOnly hides the transfer totals, for copies that nix reports
+	// none for, and shows only the paths being copied.
+	activeOnly bool
 }
 
 func (m copyModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -214,6 +218,10 @@ func (m copyModel) progressView() string {
 		b.WriteString(m.fallbackView(m.list.view(m.spinner.View(), active, listHeight(m.h, m.maxLines))))
 	}
 
+	if m.activeOnly {
+		return b.String()
+	}
+
 	transfers := m.fmtTransfers()
 
 	fmt.Fprintf(&b, "%s\n", summaryHeader("Transfers:", transfers))
@@ -223,6 +231,9 @@ func (m copyModel) progressView() string {
 }
 
 func (m copyModel) summaryView() string {
+	if m.activeOnly {
+		return ""
+	}
 	var b strings.Builder
 	transfers := m.fmtTransfers()
 	fmt.Fprintf(&b, "%s\n", summaryHeader("Transfers:", transfers))
@@ -232,6 +243,9 @@ func (m copyModel) summaryView() string {
 
 // summary describes the finished copy on one line.
 func (m copyModel) summary() string {
+	if m.activeOnly {
+		return ""
+	}
 	if m.copyPathsProgress.done == 0 {
 		return "nothing to copy"
 	}

@@ -368,3 +368,22 @@ func TestPipeline_CopyStageQuietUntilProgress(t *testing.T) {
 		t.Fatalf("stage hides copy progress:\n%s", v)
 	}
 }
+
+func TestPipeline_ActiveCopyStageHidesTotals(t *testing.T) {
+	m := newTestPipelineModel(nil)
+	m.Update(stageBeginMsg{id: 3})
+	cm := newCopyModel(listHardMax, false, "")
+	cm.embedded = true
+	cm.activeOnly = true
+	m.Update(stageAttachMsg{id: 3, model: cm})
+
+	m.Update(stageEventMsg{id: 3, ev: nix.StartCopyPathsEvent{ID: 9}})
+	m.Update(stageEventMsg{id: 3, ev: nix.StartCopyPathEvent{ID: 10, Path: "/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-source"}})
+	v := view(m)
+	if strings.Contains(v, "Transfers:") {
+		t.Fatalf("stage shows transfer totals:\n%s", v)
+	}
+	if !strings.Contains(v, "source") {
+		t.Fatalf("stage hides active copy:\n%s", v)
+	}
+}

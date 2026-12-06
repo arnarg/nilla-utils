@@ -194,7 +194,9 @@ func (u *tuiUI) reporter(st stage) nix.ProgressReporter {
 	switch st {
 	case stageEval, stageBuild:
 		return u.pipeline.Reporter(st, tui.BuildProgress)
-	case stageCopyDrv, stageCopy:
+	case stageCopyDrv:
+		return u.pipeline.Reporter(st, tui.ActiveCopyProgress)
+	case stageCopy:
 		return u.pipeline.Reporter(st, tui.CopyProgress)
 	}
 	return nil
